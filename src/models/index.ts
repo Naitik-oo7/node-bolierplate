@@ -1,2 +1,2 @@
 export { default as sequelize } from "../config/db";
-export * from "./BaseModel";
+export { default as defineAssociations } from "./associations";

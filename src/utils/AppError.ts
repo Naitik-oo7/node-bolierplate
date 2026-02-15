@@ -2,10 +2,10 @@ export class AppError extends Error {
   statusCode: number;
   code: string;
 
-  constructor(message: string, statusCode = 400, code = "BAD_REQUEST") {
-    super(message);
+  constructor(key: string, statusCode = 400) {
+    super(key);
     this.statusCode = statusCode;
-    this.code = code;
+    this.code = key; // SAME KEY, no duplication
     Error.captureStackTrace(this, this.constructor);
   }
 }

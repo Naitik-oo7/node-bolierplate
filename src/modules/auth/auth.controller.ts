@@ -1,7 +1,8 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
+import * as jwt from "jsonwebtoken";
 import User from "../users/user.model";
 import { AppError } from "../../utils/AppError";
+import { ok } from "../../utils/response";
 
 function signToken(userId: number) {
   return jwt.sign({ userId }, process.env.JWT_SECRET as string, {
@@ -11,18 +12,18 @@ function signToken(userId: number) {
 
 // REGISTER
 export const register = async (req: Request, res: Response) => {
-  const { email, firstName, lastName, password } = req.body;
+  const { email, name, password, phone } = req.body;
 
   const exists = await User.findOne({ where: { email } });
   if (exists) {
-    throw new AppError("Email already registered", 409, "EMAIL_ALREADY_EXISTS");
+    throw new AppError("Email already registered", 409);
   }
 
   const user = await User.create({
     email,
-    firstName,
-    lastName,
-    password,
+    name,
+    password: await User.hashPassword(password),
+    phone
   });
 
   const token = signToken(user.id);
@@ -30,11 +31,7 @@ export const register = async (req: Request, res: Response) => {
   const data = user.toJSON();
   delete (data as any).password;
 
-  return res.status(201).json({
-    success: true,
-    token,
-    data,
-  });
+  return ok(res, "USER_REGISTERED", { token, data }, [], 201);
 };
 
 // LOGIN
@@ -43,7 +40,7 @@ export const login = async (req: Request, res: Response) => {
 
   const user = await User.findOne({ where: { email } });
   if (!user || !(await user.validatePassword(password))) {
-    throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
+    throw new AppError("Invalid email or password", 401);
   }
 
   const token = signToken(user.id);
@@ -51,9 +48,5 @@ export const login = async (req: Request, res: Response) => {
   const data = user.toJSON();
   delete (data as any).password;
 
-  return res.status(200).json({
-    success: true,
-    token,
-    data,
-  });
+  return ok(res, "LOGIN_SUCCESSFUL", { token, data }, []);
 };

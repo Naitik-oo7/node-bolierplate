@@ -6,17 +6,17 @@ import logger from "./utils/logger";
 async function startServer() {
   try {
     await sequelize.authenticate();
-    logger.log("✅ Database connected");
+    logger.info("✅ Database connected");
 
     await sequelize.sync({ alter: true });
-    logger.log("✅ Database synced");
+    logger.info("✅ Database synced");
 
     const server = app.listen(config.port, () => {
-      logger.log(`🚀 Server running on port ${config.port}`);
+      logger.info(`🚀 Server running on port ${config.port}`);
     });
 
     process.on("SIGINT", async () => {
-      logger.log("🧹 Shutting down...");
+      logger.info("🧹 Shutting down...");
       await sequelize.close();
       server.close(() => process.exit(0));
     });
